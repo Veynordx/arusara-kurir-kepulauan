@@ -1,0 +1,7 @@
+kit/
+.venv/
+out/
+transcripts/
+transcripts.tar.gz
+tools-*.py
+PROGRESS.md
