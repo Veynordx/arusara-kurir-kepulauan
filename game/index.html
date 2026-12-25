@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arusara — Kurir Kepulauan</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud">
+  <div id="title">⛵ ARUSARA <span>Kurir Kepulauan</span></div>
+  <div id="quest"><b id="qname">Quest</b><p id="qtext"></p><p id="qdist"></p></div>
+  <div id="stats">🐚 <span id="shells">0</span>/12 &nbsp; 📦 <span id="done">0</span>/6 &nbsp; <span id="clock">☀️</span></div>
+  <canvas id="mini" width="220" height="220"></canvas>
+  <div id="hint">WASD / arrows move · Shift sprint · <b>E</b> boat / dock · click waypoint · wheel zoom · M sound</div>
+  <div id="toast"></div>
+  <div id="dialog"><b id="dname"></b><p id="dtext"></p><small>Press E / Space</small></div>
+</div>
+<div id="start"><div class="card"><h1>⛵ Arusara</h1><h2>Kurir Kepulauan</h2>
+<p>Deliver parcels across five tropical islands. Walk the beaches, sail the straits, follow the dashed route, collect glowing shells — and get every package home before night market closes.</p>
+<p class="keys">WASD move · Shift sprint · E boat/dock & talk · click waypoint · wheel zoom</p>
+<button id="play">▶ Start delivering</button></div></div>
+<script src="js/world.js"></script><script src="js/quests.js"></script><script src="js/audio.js"></script>
+<script src="js/render.js"></script><script src="js/minimap.js"></script><script src="js/main.js"></script>
+</body></html>
