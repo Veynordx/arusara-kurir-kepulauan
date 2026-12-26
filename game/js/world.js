@@ -18,13 +18,41 @@ ISLANDS.forEach((s,ii)=>{
   for(let i=0;i<n;i++){
     const ang=r()*Math.PI*2, rad=Math.sqrt(r())*0.82;
     const x=s.x+Math.cos(ang)*s.rx*rad, y=s.y+Math.sin(ang)*s.ry*rad;
-    let kind='palm';
-    if(s.theme==='mangrove') kind=r()<.8?'mangrove':'palm';
-    else if(s.theme==='rice') kind=r()<.45?'hut':'palm';
-    else if(s.theme==='volcano') kind=r()<.5?'rock':'pine';
-    else kind=r()<.72?'house':'palm';
+    let kind='palm';const u=r();
+    if(s.theme==='mangrove') kind=u<.8?'mangrove':'palm';
+    else if(s.theme==='rice') kind=u<.38?'hut':'palm';
+    else if(s.theme==='volcano') kind=u<.5?'rock':'pine';
+    else if(s.theme==='market') kind=u<.46?'stall':u<.76?'house':'palm';
+    else kind=u<.62?'house':u<.78?'crate':'palm';
     DECOR.push({kind,x,y,s:.8+r()*.55,seed:r()*10,isl:ii});
   }
+});
+// Village paths: each house/stall/hut links to its nearest neighbour and the
+// island plaza, so settlements read as connected villages, not scattered boxes.
+const PATHS=[];
+ISLANDS.forEach((s,ii)=>{
+  const homes=DECOR.filter(d=>d.isl===ii&&['house','hut','stall'].includes(d.kind));
+  homes.forEach((h,i)=>{
+    let best=null,bd=1e18;
+    homes.forEach((o,j)=>{if(i!==j){const d=(h.x-o.x)**2+(h.y-o.y)**2;
+      if(d<bd){bd=d;best=o;}}});
+    if(best&&bd<520*520)PATHS.push({x1:h.x,y1:h.y+14,x2:best.x,y2:best.y+14,seed:h.seed});
+    if(i%2===0)PATHS.push({x1:h.x,y1:h.y+14,x2:s.x,y2:s.y+26,seed:h.seed+3});
+  });
+});
+// Deterministic ground detail: grass patches, flower dots, coast rocks.
+const PATCHES=[],FLOWERS=[],COASTROCKS=[];
+ISLANDS.forEach((s,ii)=>{
+  const r=rng(7000+ii*131);
+  for(let i=0;i<26;i++){const a=r()*6.283,rad=Math.sqrt(r())*.8;
+    PATCHES.push({x:s.x+Math.cos(a)*s.rx*rad,y:s.y+Math.sin(a)*s.ry*rad,
+      rx:34+r()*86,ry:18+r()*44,rot:r()*3.14,light:r()<.5,isl:ii});}
+  for(let i=0;i<70;i++){const a=r()*6.283,rad=Math.sqrt(r())*.84;
+    FLOWERS.push({x:s.x+Math.cos(a)*s.rx*rad,y:s.y+Math.sin(a)*s.ry*rad,
+      c:['#ffd166','#ff6b9d','#ffffff','#ff9f43'][Math.floor(r()*4)],isl:ii});}
+  for(let i=0;i<11;i++){const a=r()*6.283,k=1.07+r()*.15;
+    COASTROCKS.push({x:s.x+Math.cos(a)*s.rx*k,y:s.y+Math.sin(a)*s.ry*k,
+      s:.34+r()*.62,seed:r()*10});}
 });
 const SHELLS=[];
 // 12 glowing shells spread over all five coasts (3-2-2-2-3)

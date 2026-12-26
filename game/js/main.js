@@ -7,7 +7,7 @@ addEventListener('resize',resize);resize();
 const P={x:ISLANDS[0].x-60,y:ISLANDS[0].y+40,ang:0,boat:false,walk:0};
 const cam={x:P.x,y:P.y,z:.85};
 const keys={};let started=false,t0=performance.now(),dayT=.32; // late morning
-let qi=0,carrying=false,shells=0,done=0,dialog=null,toastT=0;
+let qi=0,carrying=false,shells=0,done=0,dialog=null,toastT=0,shotMode=false;
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
   if(['arrowup','arrowdown',' '].includes(e.key.toLowerCase()))e.preventDefault();
   if(e.key.toLowerCase()==='m'){muted=!muted;toast(muted?'🔇 Sound off':'🔊 Sound on');}
@@ -57,7 +57,7 @@ function showDialog(name,text){dialog=name;$('dname').textContent=name;
   $('dtext').textContent=text;$('dialog').style.display='block';}
 function step(dt,t){
   if(!started)return;
-  dayT=(dayT+dt/210)%1; // ~3.5 min full cycle
+  if(!shotMode)dayT=(dayT+dt/210)%1; // ~3.5 min full cycle
   let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
   let dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
   if(dx||dy)waypoint=null; // keyboard overrides the mouse waypoint
@@ -90,16 +90,26 @@ function step(dt,t){
 }
 function frame(now){const dt=Math.min(.05,(now-t0)/1000);t0=now;const t=now/1000;
   step(dt,t);
-  drawWorld(ctx,cam,t,dayT);
+  drawWorld(ctx,cam,t,dayT,P);
   // route line in world + target marker
   const tg=target();
   ctx.save();ctx.translate(cv.width/2,cv.height/2);ctx.scale(cam.z,cam.z);
   ctx.translate(-cam.x,-cam.y);
-  if(started&&tg){ctx.strokeStyle='rgba(255,209,102,.85)';ctx.lineWidth=4/cam.z;
-    ctx.setLineDash([16,13]);ctx.lineDashOffset=-t*36;ctx.beginPath();
-    ctx.moveTo(P.x,P.y);ctx.lineTo(tg.x,tg.y);ctx.stroke();ctx.setLineDash([]);
-    const bobY=Math.sin(t*4)*7;ctx.font='44px serif';ctx.textAlign='center';
-    ctx.fillText(carrying?'📦':'❗',tg.x,tg.y-72+bobY);}
+  if(started&&tg){for(const[style,w]of[['rgba(6,48,62,.55)',8],['rgba(255,209,102,.95)',4.5]]){
+      ctx.strokeStyle=style;ctx.lineWidth=w/cam.z;
+      ctx.setLineDash([16,13]);ctx.lineDashOffset=-t*36;ctx.beginPath();
+      ctx.moveTo(P.x,P.y);ctx.lineTo(tg.x,tg.y);ctx.stroke();}
+    ctx.setLineDash([]);
+    const bobY=Math.sin(t*4)*7;
+    ctx.strokeStyle='rgba(255,209,102,.95)';ctx.lineWidth=4/cam.z;
+    ctx.beginPath();ctx.arc(tg.x,tg.y+8,34+Math.sin(t*4)*5,0,7);ctx.stroke();
+    ctx.font='48px serif';ctx.textAlign='center';
+    ctx.fillText(carrying?'📦':'❗',tg.x,tg.y-78+bobY);}
+  // gold ring so the courier reads at thumbnail size
+  ctx.strokeStyle='rgba(255,209,102,.95)';ctx.lineWidth=4/cam.z;
+  ctx.beginPath();ctx.ellipse(P.x,P.y+14,30+Math.sin(t*4)*3,11,0,0,7);ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2/cam.z;
+  ctx.beginPath();ctx.ellipse(P.x,P.y+14,36+Math.sin(t*4)*3,14,0,0,7);ctx.stroke();
   if(P.boat){drawBoat(ctx,P.x,P.y,P.ang,t);
     drawPerson(ctx,P.x,P.y-16,'#ff7b00','#073b4c',t,0);}
   else drawPerson(ctx,P.x,P.y,'#ff7b00','#073b4c',t,P.walk);
@@ -132,7 +142,7 @@ const SHOT_SCENES={
 function applyShotScene(){
   const n=new URLSearchParams(location.search).get('shot');
   const s=SHOT_SCENES[n];if(!s)return;
-  started=true;$('start').style.display='none';
+  started=true;shotMode=true;$('start').style.display='none';
   P.x=s.x;P.y=s.y;P.boat=s.boat;P.ang=s.ang;
   cam.x=s.x;cam.y=s.y;cam.z=s.z;dayT=s.day;
   qi=s.qi;carrying=s.carrying;done=s.qi;shells=3;
